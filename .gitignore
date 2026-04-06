@@ -209,6 +209,7 @@ __marimo__/
 # GCP credentials
 *.json
 gcp-key.json
+re_creds-json
 keys/
 
 # Local .terraform directories
