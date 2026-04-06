@@ -17,3 +17,7 @@ OPSD_URL = (
 DWD_BASE_URL = (
     "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly"
 )
+
+GCP_PROJECT_ID = "renewable-energy-platform-a1"
+GCS_BUCKET = "renewable-energy-platform-a1-bucket"
+BQ_DATASET = "energy_weather"
