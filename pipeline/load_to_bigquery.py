@@ -15,13 +15,43 @@ TABLE_FILE_MAP = {
 }
 
 
+TABLE_SCHEMAS = {
+    "opsd_germany": [
+        bigquery.SchemaField("timestamp", "TIMESTAMP"),
+        bigquery.SchemaField("load", "FLOAT"),
+        bigquery.SchemaField("wind_generation", "FLOAT"),
+        bigquery.SchemaField("solar_generation", "FLOAT"),
+    ],
+    "dwd_wind": [
+        bigquery.SchemaField("timestamp", "TIMESTAMP"),
+        bigquery.SchemaField("station_id", "STRING"),
+        bigquery.SchemaField("wind_speed", "FLOAT"),
+    ],
+    "dwd_solar": [
+        bigquery.SchemaField("timestamp", "TIMESTAMP"),
+        bigquery.SchemaField("station_id", "STRING"),
+        bigquery.SchemaField("solar_radiation", "FLOAT"),
+    ],
+    "dwd_air_temperature": [
+        bigquery.SchemaField("timestamp", "TIMESTAMP"),
+        bigquery.SchemaField("station_id", "STRING"),
+        bigquery.SchemaField("temperature", "FLOAT"),
+    ],
+    "dwd_cloudiness": [
+        bigquery.SchemaField("timestamp", "TIMESTAMP"),
+        bigquery.SchemaField("station_id", "STRING"),
+        bigquery.SchemaField("cloudiness", "FLOAT"),
+    ],
+}
+
+
 def load_csv_to_bq(client: bigquery.Client, table_name: str, file_path: Path) -> None:
     table_id = f"{GCP_PROJECT_ID}.{BQ_DATASET}.{table_name}"
 
     job_config = bigquery.LoadJobConfig(
         source_format=bigquery.SourceFormat.CSV,
         skip_leading_rows=1,
-        autodetect=True,
+        schema=TABLE_SCHEMAS[table_name],    # autodetect=True causes BigQuery to infer station_id as INTEGER.
         write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
     )
 
