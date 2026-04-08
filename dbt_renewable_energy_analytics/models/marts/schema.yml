@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Date and time dimension derived from hourly timestamps."
+    columns:
+      - name: timestamp
+        description: "Hourly UTC timestamp."
+        tests:
+          - not_null
+          - unique
+
+      - name: date_day
+        description: "Calendar date."
+
+      - name: year
+        description: "Calendar year."
+
+      - name: month
+        description: "Calendar month number."
+
+      - name: day
+        description: "Day of month."
+
+      - name: hour
+        description: "Hour of day."
+
+      - name: day_of_week
+        description: "BigQuery day of week, where 1=Sunday."
+
+      - name: is_weekend
+        description: "Whether the timestamp falls on a weekend."
+      
+  - name: dim_station
+    description: "Station dimension for the selected DWD weather stations."
+    columns:
+      - name: station_id
+        description: "Canonical 5-digit DWD station ID."
+        tests:
+          - not_null
+          - unique
+          - accepted_values:
+              values: ['02290', '03631', '03987']
+
+      - name: station_name
+        description: "Human-readable DWD station name."
+
+      - name: state
+        description: "German federal state."
+
+      - name: station_height
+        description: "Station elevation in meters."
+
+      - name: latitude
+        description: "Station latitude."
+
+      - name: longitude
+        description: "Station longitude."
+  
+  - name: fct_energy_weather_hourly
+    description: "Fact table at hourly grain combining Germany energy data with aggregated weather features."
+    columns:
+      - name: timestamp
+        description: "Hourly UTC timestamp."
+        tests:
+          - not_null
+          - unique
+
+      - name: hour
+        description: "Hour of day used for clustering and time-based analysis."
+
+      - name: load
+        description: "Germany electricity load."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: wind_generation
+        description: "Germany wind generation."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: solar_generation
+        description: "Germany solar generation."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: wind_speed_avg
+        description: "Average wind speed across selected stations."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: solar_radiation_avg
+        description: "Average solar radiation across selected stations."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: temperature_avg
+        description: "Average air temperature across selected stations."
+
+      - name: cloudiness_avg
+        description: "Average cloudiness across selected stations."
+
+  - name: fct_weather_station_hourly
+    description: "Station-level hourly weather fact table for the selected DWD stations."
+    columns:
+      - name: timestamp
+        description: "Hourly UTC timestamp."
+        tests:
+          - not_null
+
+      - name: station_id
+        description: "Canonical 5-digit DWD station ID."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_station')
+              field: station_id
+
+      - name: wind_speed
+        description: "Wind speed in m/s."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: solar_radiation
+        description: "Solar radiation."
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: temperature
+        description: "Air temperature in degrees Celsius."
+
+      - name: cloudiness
+        description: "Cloudiness measurement."

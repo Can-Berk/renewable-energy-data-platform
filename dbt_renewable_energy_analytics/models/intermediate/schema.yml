@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_weather_hourly
+    description: "Hourly weather features aggregated across the selected DWD stations."
+    columns:
+      - name: timestamp
+        description: "Hourly timestamp."
+        tests:
+          - not_null
+          - unique
