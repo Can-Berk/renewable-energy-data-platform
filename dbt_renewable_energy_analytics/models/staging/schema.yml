@@ -29,6 +29,9 @@ models:
 
       - name: station_id
         description: "DWD station ID."
+        tests:
+          - accepted_values:
+              values: ["03631", "03987", "02290"]
 
       - name: wind_speed
         description: "Wind speed in m/s."
@@ -43,6 +46,43 @@ models:
 
       - name: station_id
         description: "DWD station ID."
+        tests:
+          - accepted_values:
+              values: ["03631", "03987", "02290"]
 
       - name: solar_radiation
         description: "Solar radiation measurement." 
+
+  - name: stg_dwd_air_temperature
+    description: "Staging model for DWD air temperature data."
+    columns:
+      - name: timestamp
+        description: "Hourly timestamp."
+        tests:
+          - not_null
+
+      - name: station_id
+        description: "DWD station ID."
+        tests:
+          - accepted_values:
+              values: ["03631", "03987", "02290"]
+
+      - name: temperature
+        description: "Air temperature in degrees Celsius."
+
+  - name: stg_dwd_cloudiness
+    description: "Staging model for DWD cloudiness data."
+    columns:
+      - name: timestamp
+        description: "Hourly timestamp."
+        tests:
+          - not_null
+        
+      - name: station_id
+        description: "DWD station ID."
+        tests:
+          - accepted_values:
+              values: ["03631", "03987", "02290"]
+
+      - name: cloudiness
+        description: "Cloudiness measurement."
