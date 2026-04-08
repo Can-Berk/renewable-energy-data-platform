@@ -244,5 +244,6 @@ data/
 
 # dbt
 logs/
+package-lock.yml
 target/
 dbt_packages/
