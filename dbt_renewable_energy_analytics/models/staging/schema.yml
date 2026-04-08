@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_opsd_germany
+    description: "Staging model for Germany-level OPSD energy data."
+    columns:
+      - name: timestamp
+        description: "Hourly UTC timestamp."
+        tests:
+          - not_null
+          - unique
+
+      - name: load
+        description: "Germany electricity load."
+
+      - name: wind_generation
+        description: "Germany wind generation."
+
+      - name: solar_generation
+        description: "Germany solar generation."
+
+  - name: stg_dwd_wind
+    description: "Staging model for DWD wind data."
+    columns:
+      - name: timestamp
+        description: "Hourly timestamp."
+        tests:
+          - not_null
+
+      - name: station_id
+        description: "DWD station ID."
+
+      - name: wind_speed
+        description: "Wind speed in m/s."
+        
+  - name: stg_dwd_solar
+    description: "Staging model for DWD solar radiation data."
+    columns:
+      - name: timestamp
+        description: "Normalized hourly timestamp."
+        tests:
+          - not_null
+
+      - name: station_id
+        description: "DWD station ID."
+
+      - name: solar_radiation
+        description: "Solar radiation measurement." 
