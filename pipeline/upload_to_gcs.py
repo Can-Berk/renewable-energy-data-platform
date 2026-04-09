@@ -6,6 +6,7 @@ from ingestion.config import GCP_PROJECT_ID, GCS_BUCKET
 
 LOCAL_PATHS = [
     Path("data/raw"),
+    Path("data/reference"),
     Path("data/processed"),
 ]
 
