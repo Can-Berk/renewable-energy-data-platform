@@ -1,0 +1,11 @@
+dbt_renewable_energy_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      project: renewable-energy-platform-a1
+      dataset: energy_weather
+      location: europe-west3
+      threads: 4
