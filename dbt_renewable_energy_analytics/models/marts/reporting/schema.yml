@@ -1,0 +1,24 @@
+version: 2
+
+models:
+- name: energy_weather_features
+  description: "Analytical layer combining national energy data with aggregated weather features."
+  columns:
+    - name: timestamp
+      tests:
+        - not_null
+- name: rpt_energy_weather_daily
+  description: "Daily reporting table comparing national renewable generation with aggregated local weather features."
+  columns:
+    - name: date_day
+      tests:
+        - not_null
+        - unique
+
+- name: rpt_station_representativeness
+  description: "Reporting table summarizing weather characteristics of the selected DWD stations."
+  columns:
+    - name: station_id
+      tests:
+        - not_null
+        - unique
