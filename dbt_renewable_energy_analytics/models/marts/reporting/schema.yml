@@ -7,6 +7,7 @@ models:
     - name: timestamp
       tests:
         - not_null
+
 - name: rpt_energy_weather_daily
   description: "Daily reporting table comparing national renewable generation with aggregated local weather features."
   columns:
@@ -22,3 +23,18 @@ models:
       tests:
         - not_null
         - unique
+
+- name: rpt_weather_energy_correlation
+  description: "Reporting table containing correlation coefficients between selected weather features and national renewable energy generation."
+  columns:
+    - name: wind_corr
+      description: "Correlation between wind generation and average wind speed."
+
+    - name: solar_radiation_corr
+      description: "Correlation between solar generation and average solar radiation."
+
+    - name: cloudiness_corr
+      description: "Correlation between solar generation and average cloudiness."
+
+    - name: temperature_corr
+      description: "Correlation between solar generation and average temperature."
