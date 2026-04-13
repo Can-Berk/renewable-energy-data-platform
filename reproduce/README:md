@@ -1,0 +1,221 @@
+# Reproducing the Project (Without Airflow)
+
+This guide explains how to reproduce the **Weather-Driven Renewable Energy Analytics Platform** step by step without using Airflow.
+
+The goal is to:
+- understand each stage of the pipeline
+- run the project manually
+- verify outputs at each step
+
+---
+
+## Overview
+
+This project consists of the following stages:
+
+1. Infrastructure setup (Terraform)
+2. Data ingestion (Python)
+3. Data upload to GCS
+4. Load to BigQuery
+5. Data modeling (dbt)
+6. Dashboard (Looker Studio)
+
+Each step is executed manually in sequence.
+
+---
+
+## Prerequisites
+
+### 1. Tools
+
+Install the following:
+
+- Python (≥ 3.10)
+- [uv](https://docs.astral.sh/uv/) (Python environment manager)
+- [Terraform](https://developer.hashicorp.com/terraform/downloads)
+- [Google Cloud SDK](https://cloud.google.com/sdk/docs/install)
+- dbt (installed through the project environment: uv sync)
+
+---
+
+### 2. Setup GCP project and Service Account
+
+- Create a new project in GCP (`PROJECT_ID`).
+- Create a service account and download the JSON key.
+
+#### Recommended minimal IAM  roles:
+
+- **Storage Admin**
+- **BigQuery Admin**
+
+These roles allow uploading to GCS, dataset creation, and table creation.
+
+---
+
+### 3. Create a runtime configuration file
+Runtime configuration is managed via environment variables.
+
+1. Copy the template:
+
+```bash
+cp .env.example .env
+```
+
+2. Update the values in `.env` for your environment.
+
+3. Load environment variables before running local commands:
+
+```bash
+set -a
+source .env
+set +a
+```
+
+---
+
+## Step 1: Infrastructure (Terraform)
+
+This step creates the required cloud resources:
+
+- GCS bucket
+- BigQuery dataset
+
+Create a terraform.tfvars file and configure it with your GCP setup:
+
+```hcl
+project_id = "your_gcp_project_id"
+gcs_bucket_name = "your_gcs_bucket_name"
+region     = "your_gcp_project_region"
+bq_dataset = "your_bigquery_dataset_name"
+```
+
+Then run:
+
+```bash
+cd terraform
+
+terraform init
+terraform plan
+terraform apply
+```
+
+## Step 2: Data Ingestion (Python)
+
+This step downloads and preprocesses source datasets from `DWD (weather)` and `OPSD (energy)`.
+
+Run the ingestion modules one by one:
+
+``` bash
+uv run python -m ingestion.opsd
+uv run python -m ingestion.dwd_wind
+uv run python -m ingestion.dwd_solar
+uv run python -m ingestion.dwd_air_temperature
+uv run python -m ingestion.dwd_cloudiness
+uv run python -m ingestion.dwd_station_metadata
+```
+
+Additionally, run the following modules:
+
+```bash
+uv run python -m pipeline.build_local_dataset
+uv run python -m pipeline.build_station_metadata_seed
+```
+
+Expected output directories:
+- data/raw/
+- data/processed/
+- data/reference/
+
+## Step 3: Upload data to GCS
+
+This step uploads the ingested files to Google Cloud Storage.
+
+```bash
+uv run python -m pipeline.upload_to_gcs
+```
+
+After completion, confirm files appear in your GCS bucket.
+
+## Step 4: Load data to BigQuery
+
+This step materializes tables for analytics in BigQuery.
+
+```bash
+uv run python -m pipeline.load_to_bigquery
+```
+
+After completion, confirm that tables exist in the BigQuery dataset.
+
+## Step 5: Data Modeling (dbt)
+
+This step transforms raw data into analytical models.
+
+### Setup (first time only):
+
+Move into the dbt project directory and install dependencies:
+
+```bash
+cd dbt_renewable_energy_analytics
+uv run dbt deps
+```
+
+### Run dbt:
+
+```bash
+uv run dbt seed --full-refresh
+uv run dbt run
+uv run dbt test
+```
+
+Confirm:
+- Models are created 
+- Tests pass
+
+## Step 6: Build Dashboard in Looker Studio
+
+To visualize and analyze the results:
+
+1. Open Looker Studio
+2. Connect to BigQuery
+3. Use:
+   - `rpt_energy_weather_daily`
+   - `rpt_station_representativeness`
+   - `rpt_weather_energy_correlation`
+
+---
+
+# Idempotency Notes
+
+This pipeline is designed to be **idempotent**:
+
+- Raw data downloads are skipped if files already exist
+- GCS uploads skip existing objects
+- BigQuery tables are overwritten (no duplication)
+- dbt models are rebuilt deterministically
+
+This ensures safe re-runs and reproducibility.
+
+---
+
+# Optional: Run with Airflow
+
+For automated execution, see the main README.
+
+Airflow orchestrates:
+
+- ingestion
+- processing
+- upload
+- dbt
+
+---
+
+# Expected Outcome
+
+After completing all steps:
+
+- Data is stored in BigQuery
+- dbt models are built
+- Dashboard reflects relationships between:
+  - weather features
+  - renewable energy generation
