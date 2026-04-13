@@ -5,7 +5,6 @@ variable "project_id" {
 
 variable "region" {
   description = "GCP region"
-  default     = "europe-west3"
 }
 
 variable "gcs_bucket_name" {
@@ -15,5 +14,4 @@ variable "gcs_bucket_name" {
 
 variable "bq_dataset" {
   description = "BigQuery dataset name"
-  default     = "energy_weather"
 }
