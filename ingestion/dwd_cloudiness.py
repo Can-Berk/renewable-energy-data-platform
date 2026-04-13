@@ -43,8 +43,12 @@ def process_station(station_id: str) -> pd.DataFrame:
     url = build_zip_url(station_id)
     raw_zip_path = RAW_DIR / "dwd" / DATASET / filename
 
-    zip_bytes = download_bytes(url)
-    save_bytes(zip_bytes, raw_zip_path)
+    if raw_zip_path.exists():
+        print(f"Skipping download, file already exists: {raw_zip_path}")
+        zip_bytes = raw_zip_path.read_bytes()
+    else:
+        zip_bytes = download_bytes(url)
+        save_bytes(zip_bytes, raw_zip_path)
 
     member_name = find_data_file_in_zip(zip_bytes, preferred_prefixes=[ZIP_PREFIX])
     df = read_txt_from_zip(zip_bytes, member_name)

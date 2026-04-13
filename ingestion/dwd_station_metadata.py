@@ -13,8 +13,11 @@ OUTPUT_PATH = Path("data/reference/ST_Stundenwerte_Beschreibung_Stationen.txt")
 def main() -> None:
     ensure_dir(OUTPUT_PATH.parent)
 
-    content = download_bytes(STATION_METADATA_URL)
-    save_bytes(content, OUTPUT_PATH)
+    if OUTPUT_PATH.exists():
+        print(f"Skipping download, file already exists: {OUTPUT_PATH}")
+    else:
+        content = download_bytes(STATION_METADATA_URL)
+        save_bytes(content, OUTPUT_PATH)
 
     print(f"Saved station metadata to {OUTPUT_PATH}")
 

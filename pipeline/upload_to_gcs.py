@@ -20,8 +20,11 @@ def upload_directory(bucket_name: str, source_dir: Path, prefix: str) -> None:
             relative_path = path.relative_to(source_dir)
             blob_name = f"{prefix}/{relative_path.as_posix()}"
             blob = bucket.blob(blob_name)
-            blob.upload_from_filename(path)
-            print(f"Uploaded {path} -> gs://{bucket_name}/{blob_name}")
+            if blob.exists():
+                print(f"Skipping existing blob: gs://{bucket_name}/{blob_name}")
+            else:
+                blob.upload_from_filename(path)
+                print(f"Uploaded {path} -> gs://{bucket_name}/{blob_name}")
 
 
 def main() -> None:
