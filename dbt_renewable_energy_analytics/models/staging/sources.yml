@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: "{{ env_var('BQ_DATASET') }}"
+    tables:
+      - name: opsd_germany
+      - name: dwd_wind
+      - name: dwd_solar
+      - name: dwd_air_temperature
+      - name: dwd_cloudiness

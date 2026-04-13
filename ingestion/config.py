@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 PROJECT_START = "2015-01-01T00:00:00Z"
 PROJECT_END = "2020-10-01T00:00:00Z"
@@ -18,6 +19,7 @@ DWD_BASE_URL = (
     "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly"
 )
 
-GCP_PROJECT_ID = "renewable-energy-platform-a1"
-GCS_BUCKET = "renewable-energy-platform-a1-bucket"
-BQ_DATASET = "energy_weather"
+GCP_PROJECT_ID = os.environ["GCP_PROJECT_ID"]
+GCS_BUCKET = os.environ["GCS_BUCKET"]
+BQ_DATASET = os.environ["BQ_DATASET"]
+GCP_REGION = os.getenv("GCP_REGION", "europe-west3")
